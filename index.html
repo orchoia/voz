@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Voicebox AI Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      --bg:#07090e;
+      --p:#10131a;
+      --p2:#171b23;
+      --l:#2a313c;
+      --m:#8f99a8;
+      --w:#fff;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      background:radial-gradient(circle at 50% -15%,#1b2536,#07090e 45%);
+      color:var(--w);
+      font:14px Inter,Arial,sans-serif;
+      padding-bottom:env(safe-area-inset-bottom);
+      overflow-x:hidden;
+    }
+    .wrap{max-width:1160px;margin:auto;padding:16px}
+    .nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .logo{font-size:19px;font-weight:900}
+    .pill,.tag{
+      border:1px solid var(--l);
+      border-radius:999px;
+      padding:6px 11px;
+      color:#aeb7c4;
+      font-size:11px;
+      white-space:nowrap;
+    }
+    .pill.gpu-ok{
+      border-color:#1f6f4a;
+      background:rgba(20,83,45,0.28);
+      color:#86efac;
+    }
+    .pill.gpu-warn{
+      border-color:#7c5b1b;
+      background:rgba(120,53,15,0.25);
+      color:#fcd34d;
+    }
+    .hero{text-align:center;padding:28px 0 18px}
+    .hero h1{font-size:38px;letter-spacing:-1.5px;margin:0 0 10px;line-height:1.1}
+    .hero p{color:#aab3c0;line-height:1.55;max-width:760px;margin:auto;font-size:13px}
+    .tabs{
+      display:flex;
+      gap:7px;
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+      margin:10px 0;
+      padding-bottom:4px;
+    }
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{
+      border:1px solid var(--l);
+      background:#0c0f15;
+      color:#aab3c0;
+      border-radius:11px;
+      padding:11px 14px;
+      font-weight:800;
+      white-space:nowrap;
+      cursor:pointer;
+      min-height:42px;
+    }
+    .tab.active{background:#fff;color:#080a0f}
+    .panel{display:none}
+    .panel.active{display:block}
+    .card{
+      background:linear-gradient(#11151d,#0f1218);
+      border:1px solid #252c37;
+      border-radius:18px;
+      padding:16px;
+      margin-top:14px;
+      box-shadow:0 18px 60px #0007;
+    }
+    .grid{display:grid;grid-template-columns:1.45fr .85fr;gap:16px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    label{display:block;text-transform:uppercase;font-size:11px;color:#cbd2dc;margin:0 0 7px}
+    textarea,select,input[type=text],input[type=file],input[type=number]{
+      width:100%;
+      background:#090b10;
+      color:#fff;
+      border:1px solid var(--l);
+      border-radius:12px;
+      padding:12px;
+      font-size:15px;
+    }
+    textarea{min-height:175px;resize:vertical}
+    .btn{
+      border:0;
+      border-radius:12px;
+      padding:12px 14px;
+      background:#fff;
+      color:#080a0f;
+      font-weight:850;
+      cursor:pointer;
+      min-height:44px;
+    }
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn.s{background:#171b23;color:#fff;border:1px solid #303744}
+    .btn.d{background:#35191d;color:#ffb8bd;border:1px solid #633037}
+    .row{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+    .row>*{flex:1;min-width:100px}
+    .small{font-size:12px;color:#788394;line-height:1.5}
+    .status{
+      display:none;
+      margin-top:11px;
+      background:#171b23;
+      border-radius:11px;
+      padding:12px;
+      color:#c3cad5;
+      font-size:12px;
+      line-height:1.5;
+      word-break:break-word;
+    }
+    .msgbox{
+      display:none;
+      margin-top:10px;
+      border-radius:11px;
+      padding:11px 12px;
+      font-size:12px;
+      line-height:1.45;
+      border:1px solid #394557;
+      background:#121824;
+      color:#dbeafe;
+    }
+    .msgbox.err{
+      border-color:#7f2d36;
+      background:#281216;
+      color:#fecdd3;
+    }
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .range{display:flex;gap:8px;align-items:center}
+    .range input{flex:1;min-height:32px}
+    .range span{width:54px;color:#aeb7c4;text-align:right;font-size:12px}
+    .hidden{display:none!important}
+    .audio{width:100%;margin-top:10px;min-height:44px}
+    .history{border:1px solid var(--l);border-radius:12px;padding:12px;margin-top:8px;background:#0b0e14}
+    .footer{text-align:center;color:#667181;font-size:12px;padding:24px 10px}
+    .notice{
+      background:#151922;
+      border-radius:11px;
+      padding:11px;
+      color:#9ea8b7;
+      font-size:12px;
+      line-height:1.5;
+      margin-top:10px;
+    }
+    @media(max-width:820px){
+      .grid,.grid3,.controls{grid-template-columns:1fr}
+      .hero h1{font-size:32px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top navigation with live GPU capability indicator -->
+    <div class="nav">
+      <div class="logo">🎙️ VOICEBOX AI</div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="pill gpu-warn" id="gpuBadge">Detecting WebGPU...</span>
+        <span class="pill" id="modeBadge">Ready</span>
+      </div>
+    </div>
+
+    <section class="hero">
+      <h1>Your voice. Your words. Your studio.</h1>
+      <p>Create voiceovers, clone your voice, transcribe speech, work with multiple languages, and edit generated audio using browser WebGPU, a Local GPU Server API, or free cloud fallback.</p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-p="create">✨ Create</button>
+      <button class="tab" data-p="voices">🎙 My Voices</button>
+      <button class="tab" data-p="stt">📝 Speech to Text</button>
+      <button class="tab" data-p="studio">🎚 Audio Studio</button>
+      <button class="tab" data-p="history">🕘 History</button>
+    </div>
+
+    <!-- CREATE PANEL -->
+    <section id="create" class="panel active">
+      <div class="card">
+        <div class="grid">
+          <div>
+            <label for="text">Script</label>
+            <textarea id="text">Welcome to our company. We are pleased to introduce our services.</textarea>
+            <div class="small">
+              <span id="count">0</span> characters • Est. duration: <span id="estDur">~3s</span>
+              (target: <span id="targetLabel">70s</span> ≈ <span id="targetChars">980</span> chars)
+            </div>
+            <div class="row">
+              <button class="btn s" onclick="editScript('improve')">✨ Improve</button>
+              <button class="btn s" onclick="editScript('business')">💼 Business</button>
+              <button class="btn s" onclick="editScript('ad')">📢 Advertisement</button>
+            </div>
+            <div class="row">
+              <button class="btn s" onclick="editScript('shorten')">Shorten</button>
+              <button class="btn s" onclick="editScript('expand')">Expand</button>
+              <button class="btn s" onclick="editScript('punctuate')">Punctuate</button>
+            </div>
+          </div>
+
+          <div>
+            <label>Voice mode</label>
+            <div class="tabs" style="margin:0 0 10px">
+              <button class="tab active" id="pm">Preset</button>
+              <button class="tab" id="mm">My Voice</button>
+            </div>
+
+            <div id="preset">
+              <label for="voice">Voice</label>
+              <select id="voice">
+                <option value="af_bella">Bella</option>
+                <option value="af_nicole">Nicole</option>
+                <option value="af_sarah">Sarah</option>
+                <option value="af_nova">Nova</option>
+                <option value="af_sky">Sky</option>
+                <option value="af_heart">Heart</option>
+                <option value="am_adam">Adam</option>
+                <option value="am_michael">Michael</option>
+                <option value="bf_emma">Emma</option>
+                <option value="bf_alice">Alice</option>
+                <option value="bm_george">George</option>
+                <option value="bm_fable">Fable</option>
+                <option value="bm_lewis">Lewis</option>
+              </select>
+            </div>
+
+            <div id="myvoice" class="hidden">
+              <label for="saved">Voice sample</label>
+              <select id="saved">
+                <option value="">Uploaded / recorded sample</option>
+              </select>
+              <input id="voicefile" type="file" accept="audio/*">
+              <div class="row">
+                <button class="btn s" id="record">🎙 Record</button>
+                <button class="btn d hidden" id="stop">■ Stop</button>
+              </div>
+              <audio id="recAudio" class="audio hidden" controls playsinline></audio>
+            </div>
+
+            <label style="margin-top:12px" for="deviceMode">Compute / GPU Device</label>
+            <select id="deviceMode">
+              <option value="auto">Auto (WebGPU → Local API → Cloud Fallback)</option>
+              <option value="webgpu">Local GPU (Browser WebGPU Kokoro)</option>
+              <option value="wasm">Local CPU (Browser WASM Kokoro)</option>
+              <option value="local_api">Local GPU Server API (localhost / LAN)</option>
+              <option value="cloud">Cloud Fallback (Chatterbox / OmniVoice)</option>
+            </select>
+
+            <div id="localApiBox" class="hidden" style="margin-top:10px">
+              <label for="localApiUrl">Local GPU Server URL (CORS enabled)</label>
+              <input id="localApiUrl" type="text" placeholder="http://127.0.0.1:8880">
+              <label style="margin-top:8px" for="localApiFormat">Local Endpoint Protocol</label>
+              <select id="localApiFormat">
+                <option value="auto">Auto-detect (Gradio / Kokoro-FastAPI / FastAPI)</option>
+                <option value="kokoro_openai">Kokoro-FastAPI / OpenAI Speech (/v1/audio/speech)</option>
+                <option value="gradio_space">Local Gradio Space (/generate_tts_audio)</option>
+                <option value="fastapi_json">Custom FastAPI JSON (/tts -> audio or base64/url)</option>
+              </select>
+              <div class="row">
+                <button class="btn s" id="testLocalApi" type="button">🔌 Test Local Server</button>
+              </div>
+            </div>
+
+            <div class="notice" id="gpuInfoNotice">
+              Checking WebGPU support on your browser and hardware...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Language & Style</label>
+        <div class="grid3">
+          <select id="lang">
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="it">Italian</option>
+            <option value="pt">Portuguese</option>
+            <option value="ar">Arabic</option>
+            <option value="hi">Hindi</option>
+            <option value="da">Danish</option>
+            <option value="el">Greek</option>
+            <option value="sv">Swedish</option>
+            <option value="no">Norwegian</option>
+            <option value="fi">Finnish</option>
+            <option value="he">Hebrew</option>
+            <option value="ko">Korean</option>
+            <option value="ja">Japanese</option>
+            <option value="zh">Chinese</option>
+            <option value="ru">Russian</option>
+            <option value="nl">Dutch</option>
+            <option value="pl">Polish</option>
+            <option value="tr">Turkish</option>
+            <option value="sw">Swahili</option>
+            <option value="ms">Malay</option>
+            <option value="id">Indonesian</option>
+            <option value="ur">🇵🇰 Urdu (اردو)</option>
+            <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="fa">Persian (فارسی)</option>
+            <option value="bn">Bengali (বাংলা)</option>
+            <option value="ta">Tamil</option>
+            <option value="te">Telugu</option>
+            <option value="mr">Marathi</option>
+            <option value="gu">Gujarati</option>
+            <option value="kn">Kannada</option>
+            <option value="ml">Malayalam</option>
+            <option value="th">Thai</option>
+            <option value="vi">Vietnamese</option>
+            <option value="uk">Ukrainian</option>
+            <option value="cs">Czech</option>
+            <option value="ro">Romanian</option>
+            <option value="hu">Hungarian</option>
+            <option value="bg">Bulgarian</option>
+            <option value="sr">Serbian</option>
+            <option value="hr">Croatian</option>
+            <option value="sk">Slovak</option>
+            <option value="sl">Slovenian</option>
+          </select>
+          <select id="style">
+            <option>Professional</option>
+            <option>Friendly</option>
+            <option>Corporate</option>
+            <option>Advertisement</option>
+            <option>Storytelling</option>
+            <option>Calm</option>
+            <option>Energetic</option>
+            <option>Luxury</option>
+            <option>News</option>
+          </select>
+          <select id="emotion">
+            <option>Neutral</option>
+            <option>Confident</option>
+            <option>Happy</option>
+            <option>Excited</option>
+            <option>Calm</option>
+            <option>Serious</option>
+          </select>
+        </div>
+
+        <div class="controls">
+          <div>
+            <label for="speed">Speed</label>
+            <div class="range">
+              <input id="speed" type="range" min=".7" max="1.3" step=".05" value="1">
+              <span id="sv">1.00×</span>
+            </div>
+          </div>
+          <div>
+            <label for="targetSec">Target Duration (sec)</label>
+            <div class="range">
+              <input id="targetSec" type="range" min="10" max="120" step="5" value="70">
+              <span id="tdv">70s</span>
+            </div>
+          </div>
+          <div>
+            <label for="ex">Expressiveness</label>
+            <div class="range">
+              <input id="ex" type="range" min=".25" max="1.5" step=".05" value=".5">
+              <span id="ev">.50</span>
+            </div>
+          </div>
+          <div>
+            <label for="temp">Temperature</label>
+            <div class="range">
+              <input id="temp" type="range" min=".2" max="1.5" step=".05" value=".8">
+              <span id="tv">.80</span>
+            </div>
+          </div>
+          <div>
+            <label for="cfg">CFG / Pace</label>
+            <div class="range">
+              <input id="cfg" type="range" min=".2" max="1" step=".05" value=".5">
+              <span id="cv">.50</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" id="generate" style="width:100%;margin-top:17px">✨ Generate Speech</button>
+        <div id="status" class="status"></div>
+      </div>
+
+      <div id="output" class="card hidden"></div>
+    </section>
+
+    <!-- VOICES PANEL -->
+    <section id="voices" class="panel">
+      <div class="card">
+        <label for="vname">Voice profile name</label>
+        <input id="vname" type="text" placeholder="Nadeem Corporate">
+        <label style="margin-top:12px" for="vfile">Voice sample</label>
+        <input id="vfile" type="file" accept="audio/*">
+        <button class="btn" id="save" style="margin-top:10px">＋ Save Voice Profile</button>
+        <div id="voiceMsg" class="msgbox"></div>
+        <div class="small" style="margin-top:9px">Profiles are kept locally in your browser using IndexedDB.</div>
+        <div id="vlist" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- SPEECH TO TEXT PANEL -->
+    <section id="stt" class="panel">
+      <div class="card">
+        <label for="transcript">Speech to Text</label>
+        <textarea id="transcript" placeholder="Your transcription will appear here..."></textarea>
+        <div class="row">
+          <button class="btn" id="startstt">🎙 Start Listening</button>
+          <button class="btn s" id="stopstt">■ Stop</button>
+          <button class="btn s" id="usetext">Use in Create</button>
+        </div>
+        <div class="notice">Uses SpeechRecognition on supported browsers (Chrome/Edge on Android or Desktop). Grant microphone permission when prompted.</div>
+        <div id="stts" class="status"></div>
+      </div>
+    </section>
+
+    <!-- AUDIO STUDIO PANEL -->
+    <section id="studio" class="panel">
+      <div class="card">
+        <label for="afile">Audio file</label>
+        <input id="afile" type="file" accept="audio/*">
+        <audio id="studioaudio" class="audio hidden" controls playsinline></audio>
+        <div class="controls">
+          <div>
+            <label for="ts">Trim start seconds</label>
+            <input id="ts" type="number" min="0" step="0.1" value="0">
+          </div>
+          <div>
+            <label for="te">Trim end seconds</label>
+            <input id="te" type="number" min="0" step="0.1" value="0">
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="trim">✂ Trim & Export WAV</button>
+          <button class="btn s" id="clear">Clear</button>
+        </div>
+        <div id="studs" class="status"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY PANEL -->
+    <section id="history" class="panel">
+      <div class="card">
+        <label>Recent generations</label>
+        <button class="btn s" id="clearhist">Clear History</button>
+        <div id="hist"></div>
+      </div>
+    </section>
+
+    <div class="footer">Voicebox AI Studio • WebGPU + WASM + Local GPU API + Cloud Fallback</div>
+  </div>
+
+  <script type="module">
+    import { KokoroTTS } from "https://esm.sh/kokoro-js@1.2.1";
+    import { Client, handle_file } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+
+    const $ = id => document.getElementById(id);
+
+    // Cached TTS instances per backend device
+    const kokoroInstances = { webgpu: null, wasm: null };
+    const kokoroLoading = { webgpu: null, wasm: null };
+    let cbmClient = null;
+    let omniClient = null;
+    let rec = null;
+    let ch = [];
+    let outUrl = null;
+    let studioBlob = null;
+    let stt = null;
+    let webGpuAvailable = false;
+    let webGpuAdapterInfo = "";
+
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const STORAGE_KEY_API_URL = "voicebox_local_api_url";
+    const STORAGE_KEY_API_FMT = "voicebox_local_api_fmt";
+    const STORAGE_KEY_DEV_MODE = "voicebox_device_mode";
+
+    function msg(x) {
+      $("status").style.display = "block";
+      $("status").textContent = x;
+    }
+
+    function showVoiceBox(text, isErr = false) {
+      const el = $("voiceMsg");
+      el.style.display = "block";
+      el.className = isErr ? "msgbox err" : "msgbox";
+      el.textContent = text;
+    }
+
+    function getAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) throw Error("AudioContext is not supported in this browser.");
+      return new Ctx();
+    }
+
+    // Detect browser WebGPU adapter availability
+    async function detectWebGPU() {
+      const badge = $("gpuBadge");
+      const notice = $("gpuInfoNotice");
+      try {
+        if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== "function") {
+          webGpuAvailable = false;
+          badge.className = "pill gpu-warn";
+          badge.textContent = "WebGPU Unavailable";
+          notice.textContent = isAndroid
+            ? "WebGPU is not exposed here. Auto mode will use Local API (if set) or Cloud fallback to protect Android memory."
+            : "WebGPU is not available in this browser. You can use Local GPU Server API, WASM CPU, or Cloud fallback.";
+          return;
+        }
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!adapter) {
+          webGpuAvailable = false;
+          badge.className = "pill gpu-warn";
+          badge.textContent = "No GPU Adapter";
+          notice.textContent = "navigator.gpu exists, but no GPU adapter was returned. Falling back to Local API / WASM / Cloud.";
+          return;
+        }
+        webGpuAvailable = true;
+        let infoLabel = "GPU Ready";
+        if (typeof adapter.requestAdapterInfo === "function") {
+          try {
+            const info = await adapter.requestAdapterInfo();
+            const parts = [info.vendor, info.architecture, info.description].filter(Boolean);
+            if (parts.length) infoLabel = parts.join(" · ");
+          } catch {
+            // Adapter info may be restricted depending on browser privacy settings
+          }
+        }
+        webGpuAdapterInfo = infoLabel;
+        badge.className = "pill gpu-ok";
+        badge.textContent = `WebGPU Ready (${infoLabel.slice(0, 26)})`;
+        notice.textContent = `Local WebGPU acceleration is available (${infoLabel}). Auto mode can run Kokoro directly on your GPU or use your Local GPU Server API.`;
+      } catch (err) {
+        webGpuAvailable = false;
+        badge.className = "pill gpu-warn";
+        badge.textContent = "WebGPU Check Failed";
+        notice.textContent = `WebGPU check error: ${err.message}. Fallback modes remain available.`;
+      }
+    }
+
+    function syncDeviceUI() {
+      const mode = $("deviceMode").value;
+      localStorage.setItem(STORAGE_KEY_DEV_MODE, mode);
+      if (mode === "local_api") {
+        $("localApiBox").classList.remove("hidden");
+        $("modeBadge").textContent = "Local API GPU";
+      } else if (mode === "webgpu") {
+        $("localApiBox").classList.add("hidden");
+        $("modeBadge").textContent = "Browser WebGPU";
+      } else if (mode === "wasm") {
+        $("localApiBox").classList.add("hidden");
+        $("modeBadge").textContent = "Browser WASM";
+      } else if (mode === "cloud") {
+        $("localApiBox").classList.add("hidden");
+        $("modeBadge").textContent = "Cloud Fallback";
+      } else {
+        $("localApiBox").classList.add("hidden");
+        $("modeBadge").textContent = webGpuAvailable ? "Auto (WebGPU)" : (isAndroid ? "Auto (Android Cloud)" : "Auto");
+      }
+    }
+
+    function updateMetrics() {
+      const len = $("text").value.length;
+      const speed = +$("speed").value || 1;
+      const targetSec = +$("targetSec").value || 70;
+      const charsPerSec = 14 * speed;
+      const estSec = Math.round(len / charsPerSec);
+      const recChars = Math.round(targetSec * charsPerSec);
+      $("count").textContent = len;
+      $("estDur").textContent = `~${estSec}s`;
+      $("targetLabel").textContent = `${targetSec}s`;
+      $("targetChars").textContent = recChars;
+    }
+
+    // Restore persisted device & local server configuration
+    const savedUrl = localStorage.getItem(STORAGE_KEY_API_URL);
+    if (savedUrl) $("localApiUrl").value = savedUrl;
+    const savedFmt = localStorage.getItem(STORAGE_KEY_API_FMT);
+    if (savedFmt) $("localApiFormat").value = savedFmt;
+    const savedDev = localStorage.getItem(STORAGE_KEY_DEV_MODE);
+    if (savedDev) $("deviceMode").value = savedDev;
+
+    $("localApiUrl").addEventListener("change", () => localStorage.setItem(STORAGE_KEY_API_URL, $("localApiUrl").value.trim()));
+    $("localApiFormat").addEventListener("change", () => localStorage.setItem(STORAGE_KEY_API_FMT, $("localApiFormat").value));
+    $("deviceMode").addEventListener("change", syncDeviceUI);
+
+    $("text").oninput = updateMetrics;
+    $("targetSec").oninput = () => {
+      $("tdv").textContent = $("targetSec").value + "s";
+      updateMetrics();
+    };
+    updateMetrics();
+
+    detectWebGPU().finally(() => syncDeviceUI());
+
+    document.querySelectorAll(".tabs>.tab[data-p]").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll(".tabs>.tab[data-p]").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+        $(b.dataset.p).classList.add("active");
+      };
+    });
+
+    $("pm").onclick = () => {
+      $("pm").classList.add("active");
+      $("mm").classList.remove("active");
+      $("preset").classList.remove("hidden");
+      $("myvoice").classList.add("hidden");
+    };
+
+    $("mm").onclick = () => {
+      $("mm").classList.add("active");
+      $("pm").classList.remove("active");
+      $("myvoice").classList.remove("hidden");
+      $("preset").classList.add("hidden");
+    };
+
+    [["speed", "sv", 2], ["ex", "ev", 2], ["temp", "tv", 2], ["cfg", "cv", 2]].forEach(([a, b, d]) => {
+      $(a).oninput = () => {
+        $(b).textContent = Number($(a).value).toFixed(d) + (a === "speed" ? "×" : "");
+        if (a === "speed") updateMetrics();
+      };
+    });
+
+    window.editScript = k => {
+      let t = $("text").value.trim().replace(/\s+/g, " ");
+      const targetSec = +$("targetSec").value || 70;
+      const speed = +$("speed").value || 1;
+      const targetChars = Math.max(250, Math.round(targetSec * 14 * speed));
+      if (k === "improve") t = "We are pleased to welcome you. " + t.replace(/^[a-z]/, x => x.toUpperCase()).replace(/\.*$/, ".") + " We look forward to serving you with professionalism and care.";
+      if (k === "business") t = "Welcome to our company. " + t.replace(/\.*$/, ".") + " Our team is committed to delivering reliable, professional service tailored to your needs.";
+      if (k === "ad") t = "Discover a better way to experience our service. " + t.replace(/\.*$/, ".") + " Professional, reliable and designed around you. Get started today.";
+      if (k === "shorten") t = t.split(/[.!?]+/).filter(Boolean).slice(0, 2).map(x => x.trim() + ".").join(" ");
+      if (k === "expand") {
+        const fillers = [
+          "We focus on quality, reliability and a smooth experience from start to finish.",
+          "Every detail is carefully crafted to support your goals and save you valuable time.",
+          "Whether you are starting a new project or scaling an existing one, our solutions adapt seamlessly.",
+          "Consistency, clarity and attentive support remain at the core of everything we deliver.",
+          "Let us help you turn ideas into measurable results with confidence and ease."
+        ];
+        let i = 0;
+        if (!t) t = "Welcome to our studio.";
+        t = t.replace(/\.*$/, ".");
+        while (t.length < targetChars) {
+          t += " " + fillers[i % fillers.length];
+          i++;
+        }
+      }
+      if (k === "punctuate") t = t.replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").replace(/\s*\.\s*/g, ". ").trim();
+      $("text").value = t;
+      updateMetrics();
+      msg("✓ Script updated locally.");
+    };
+
+    // Load Kokoro-82M ONNX with WebGPU or WASM backend
+    async function kokoro(backend = "wasm") {
+      const targetBackend = backend === "webgpu" ? "webgpu" : "wasm";
+      if (targetBackend === "webgpu" && !webGpuAvailable) {
+        throw Error("WebGPU is not available on this device/browser.");
+      }
+      if (kokoroInstances[targetBackend]) return kokoroInstances[targetBackend];
+      if (kokoroLoading[targetBackend]) return kokoroLoading[targetBackend];
+
+      kokoroLoading[targetBackend] = (async () => {
+        msg(`Loading Kokoro-82M (${targetBackend.toUpperCase()}) model... First run may take a few minutes.`);
+        const instance = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
+          dtype: targetBackend === "webgpu" ? "fp32" : "q8",
+          device: targetBackend
+        });
+        kokoroInstances[targetBackend] = instance;
+        return instance;
+      })();
+
+      try {
+        return await kokoroLoading[targetBackend];
+      } finally {
+        kokoroLoading[targetBackend] = null;
+      }
+    }
+
+    async function multi() {
+      if (cbmClient) return cbmClient;
+      msg("Connecting to the free Chatterbox Multilingual Space...");
+      cbmClient = await Client.connect("ResembleAI/Chatterbox-Multilingual-TTS");
+      return cbmClient;
+    }
+
+    async function omniVoice() {
+      if (omniClient) return omniClient;
+      msg("Connecting to the free OmniVoice ZeroGPU Space...");
+      omniClient = await Client.connect("cosmichackerx/voice-cloner");
+      return omniClient;
+    }
+
+    function wav(a, sr) {
+      let f = a instanceof Float32Array ? a : new Float32Array(a);
+      let b = new ArrayBuffer(44 + f.length * 2);
+      let v = new DataView(b);
+      let w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, "RIFF");
+      v.setUint32(4, 36 + f.length * 2, true);
+      w(8, "WAVE");
+      w(12, "fmt ");
+      v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true);
+      v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true);
+      v.setUint16(34, 16, true);
+      w(36, "data");
+      v.setUint32(40, f.length * 2, true);
+      for (let i = 0; i < f.length; i++) {
+        let x = Math.max(-1, Math.min(1, f[i]));
+        v.setInt16(44 + i * 2, x < 0 ? x * 32768 : x * 32767, true);
+      }
+      return new Blob([b], { type: "audio/wav" });
+    }
+
+    async function gradio(x) {
+      let d = x?.data?.[0] ?? x?.[0] ?? x;
+      if (Array.isArray(d) && typeof d[0] === "number" && Array.isArray(d[1])) return wav(d[1], d[0]);
+      let u = d?.url || d?.path || (typeof d === "string" ? d : null);
+      if (!u) throw Error("The TTS server returned no audio.");
+      return await (await fetch(u)).blob();
+    }
+
+    // Call configurable local GPU server (Kokoro-FastAPI, Gradio, or FastAPI JSON)
+    async function genViaLocalApi(chunkText, lang, ex, temp, cfg, voiceSampleFile) {
+      const baseUrl = $("localApiUrl").value.trim().replace(/\/+$/, "");
+      if (!baseUrl) throw Error("Enter a Local GPU Server URL first (e.g., http://127.0.0.1:8880).");
+      localStorage.setItem(STORAGE_KEY_API_URL, baseUrl);
+      const fmt = $("localApiFormat").value;
+
+      if (fmt === "gradio_space") {
+        const localClient = await Client.connect(baseUrl);
+        return await gradio(await localClient.predict("/generate_tts_audio", [
+          chunkText,
+          lang,
+          voiceSampleFile ? handle_file(voiceSampleFile) : null,
+          ex,
+          temp,
+          0,
+          cfg
+        ]));
+      }
+
+      if (fmt === "kokoro_openai") {
+        const res = await fetch(`${baseUrl}/v1/audio/speech`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "kokoro",
+            input: chunkText,
+            voice: $("voice").value || "af_bella",
+            speed: +$("speed").value || 1,
+            response_format: "wav"
+          })
+        });
+        if (!res.ok) throw Error(`Local OpenAI-compatible server returned HTTP ${res.status}`);
+        return await res.blob();
+      }
+
+      if (fmt === "fastapi_json") {
+        const res = await fetch(`${baseUrl}/tts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: chunkText,
+            language: lang,
+            voice: $("voice").value,
+            speed: +$("speed").value || 1,
+            exaggeration: ex,
+            temperature: temp,
+            cfg_weight: cfg
+          })
+        });
+        if (!res.ok) throw Error(`Local FastAPI server returned HTTP ${res.status}`);
+        const ct = res.headers.get("content-type") || "";
+        if (ct.includes("audio/")) return await res.blob();
+        const data = await res.json();
+        if (data.audio_url) return await (await fetch(data.audio_url)).blob();
+        if (data.audio_base64) {
+          const bin = atob(data.audio_base64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return new Blob([arr], { type: "audio/wav" });
+        }
+        throw Error("Local /tts JSON response did not include audio_url or audio_base64.");
+      }
+
+      // Auto mode: try Kokoro-FastAPI /v1/audio/speech first, then /tts
+      try {
+        const r1 = await fetch(`${baseUrl}/v1/audio/speech`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "kokoro",
+            input: chunkText,
+            voice: $("voice").value || "af_bella",
+            speed: +$("speed").value || 1,
+            response_format: "wav"
+          })
+        });
+        if (r1.ok) return await r1.blob();
+      } catch {
+        // Fallback to /tts below
+      }
+
+      const r2 = await fetch(`${baseUrl}/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: chunkText,
+          language: lang,
+          voice: $("voice").value,
+          speed: +$("speed").value || 1
+        })
+      });
+      if (!r2.ok) throw Error(`Local GPU API unreachable or failed (HTTP ${r2.status}). Check CORS & server URL.`);
+      return await r2.blob();
+    }
+
+    $("testLocalApi").onclick = async () => {
+      const baseUrl = $("localApiUrl").value.trim().replace(/\/+$/, "");
+      if (!baseUrl) {
+        msg("Enter a Local GPU Server URL before testing.");
+        return;
+      }
+      try {
+        msg(`Testing connection to ${baseUrl}...`);
+        const resp = await fetch(`${baseUrl}/docs`, { method: "GET" }).catch(() => fetch(baseUrl, { method: "GET" }));
+        if (resp && resp.ok) {
+          msg(`✓ Reachable local server at ${baseUrl} (HTTP ${resp.status}).`);
+        } else {
+          msg(`Server responded with HTTP ${resp ? resp.status : "network error"}. Verify CORS headers are enabled on your local server.`);
+        }
+      } catch (e) {
+        msg(`Connection test failed: ${e.message}. Ensure the server is running and allows cross-origin requests (CORS).`);
+      }
+    };
+
+    async function file() {
+      if ($("saved").value) {
+        let db = await idb();
+        let r = await new Promise((s, e) => {
+          let q = db.transaction("v").objectStore("v").get($("saved").value);
+          q.onsuccess = () => s(q.result);
+          q.onerror = () => e(q.error);
+        });
+        if (r) return new File([r.blob], r.name, { type: r.blob.type || "audio/mpeg" });
+      }
+      let f = $("voicefile").files[0];
+      if (!f) throw Error("Upload, record or select a voice sample first.");
+      return f;
+    }
+
+    async function idb() {
+      return new Promise((s, e) => {
+        let r = indexedDB.open("voicebox", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("v", { keyPath: "id" });
+        r.onsuccess = () => s(r.result);
+        r.onerror = () => e(r.error);
+      });
+    }
+
+    // Split long scripts cleanly by sentence/clause boundaries
+    function splitIntoChunks(text, maxChars = 420) {
+      const clean = text.trim().replace(/\s+/g, " ");
+      if (clean.length <= maxChars) return [clean];
+      const sentences = clean.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [clean];
+      const chunks = [];
+      let current = "";
+      for (const raw of sentences) {
+        const s = raw.trim();
+        if (!s) continue;
+        if (s.length > maxChars) {
+          if (current) { chunks.push(current.trim()); current = ""; }
+          const parts = s.split(/,\s*/);
+          let sub = "";
+          for (const p of parts) {
+            if ((sub + " " + p).trim().length > maxChars) {
+              if (sub) chunks.push(sub.trim());
+              sub = p;
+            } else {
+              sub = (sub ? sub + ", " : "") + p;
+            }
+          }
+          if (sub) chunks.push(sub.trim());
+        } else if ((current + " " + s).trim().length > maxChars) {
+          chunks.push(current.trim());
+          current = s;
+        } else {
+          current = (current ? current + " " : "") + s;
+        }
+      }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    }
+
+    // Merge multiple audio blobs into one continuous mono WAV
+    async function concatAudioBlobs(blobs, pauseSec = 0.22) {
+      if (blobs.length === 1) return blobs[0];
+      const ac = getAudioContext();
+      if (ac.state === "suspended") await ac.resume();
+      try {
+        const buffers = [];
+        for (const b of blobs) {
+          const arr = await b.arrayBuffer();
+          buffers.push(await ac.decodeAudioData(arr));
+        }
+        const sr = buffers[0].sampleRate;
+        const pauseSamples = Math.floor(sr * pauseSec);
+        let totalSamples = 0;
+        const resampled = [];
+        for (let idx = 0; idx < buffers.length; idx++) {
+          let buf = buffers[idx];
+          if (buf.sampleRate !== sr) {
+            const offline = new OfflineAudioContext(1, Math.ceil(buf.duration * sr), sr);
+            const src = offline.createBufferSource();
+            src.buffer = buf;
+            src.connect(offline.destination);
+            src.start();
+            buf = await offline.startRendering();
+          }
+          let mono = new Float32Array(buf.length);
+          for (let c = 0; c < buf.numberOfChannels; c++) {
+            const chData = buf.getChannelData(c);
+            for (let i = 0; i < buf.length; i++) mono[i] += chData[i] / buf.numberOfChannels;
+          }
+          resampled.push(mono);
+          totalSamples += mono.length + (idx < buffers.length - 1 ? pauseSamples : 0);
+        }
+        const merged = new Float32Array(totalSamples);
+        let offset = 0;
+        for (let idx = 0; idx < resampled.length; idx++) {
+          merged.set(resampled[idx], offset);
+          offset += resampled[idx].length;
+          if (idx < resampled.length - 1) offset += pauseSamples;
+        }
+        return wav(merged, sr);
+      } finally {
+        if (ac.state !== "closed") ac.close().catch(() => {});
+      }
+    }
+
+    async function genSingleChunk(chunkText, lang, my, ex, temp, cfg, voiceSampleFile) {
+      const devMode = $("deviceMode").value;
+      const CHATTERBOX_LANGS = new Set(["en", "fr", "de", "es", "it", "pt", "hi", "ar", "da", "el", "sv", "no", "fi", "he", "ko", "ja", "zh", "ru", "nl", "pl", "tr", "sw", "ms", "id"]);
+
+      if (devMode === "local_api") {
+        return await genViaLocalApi(chunkText, lang, ex, temp, cfg, voiceSampleFile);
+      }
+
+      if (devMode === "webgpu") {
+        if (lang !== "en" || my) {
+          throw Error("Browser WebGPU Kokoro supports English preset voices. Switch to Local API or Cloud for voice cloning / other languages.");
+        }
+        const m = await kokoro("webgpu");
+        return (await m.generate(chunkText, { voice: $("voice").value, speed: +$("speed").value })).toBlob();
+      }
+
+      if (devMode === "wasm") {
+        if (lang !== "en" || my) {
+          throw Error("Browser WASM Kokoro supports English preset voices. Switch to Local API or Cloud for voice cloning / other languages.");
+        }
+        const m = await kokoro("wasm");
+        return (await m.generate(chunkText, { voice: $("voice").value, speed: +$("speed").value })).toBlob();
+      }
+
+      if (devMode === "auto") {
+        // If a Local API URL is configured and English preset or general local inference is desired, try local API only if explicitly selected or when WebGPU is unavailable
+        if (lang === "en" && !my && webGpuAvailable && !isAndroid) {
+          try {
+            const m = await kokoro("webgpu");
+            return (await m.generate(chunkText, { voice: $("voice").value, speed: +$("speed").value })).toBlob();
+          } catch (gpuErr) {
+            msg(`WebGPU fallback to Cloud: ${gpuErr.message}`);
+          }
+        }
+      }
+
+      // Cloud fallback: Chatterbox Multilingual or OmniVoice
+      if (CHATTERBOX_LANGS.has(lang)) {
+        const a = await multi();
+        return await gradio(await a.predict("/generate_tts_audio", [
+          chunkText,
+          lang,
+          voiceSampleFile ? handle_file(voiceSampleFile) : null,
+          ex,
+          temp,
+          0,
+          cfg
+        ]));
+      }
+
+      if (!voiceSampleFile) throw Error("Upload, record or select a voice sample first.");
+      const a = await omniVoice();
+      const langName = ({
+        ur: "Urdu", pa: "Punjabi", fa: "Persian", bn: "Bengali", ta: "Tamil",
+        te: "Telugu", mr: "Marathi", gu: "Gujarati", kn: "Kannada", ml: "Malayalam",
+        th: "Thai", vi: "Vietnamese", uk: "Ukrainian", cs: "Czech", ro: "Romanian",
+        hu: "Hungarian", bg: "Bulgarian", sr: "Serbian", hr: "Croatian", sk: "Slovak",
+        sl: "Slovenian"
+      })[lang] || lang;
+
+      const args = [
+        chunkText, langName, handle_file(voiceSampleFile), "", 32, 2.0, true,
+        +$("speed").value, null, true, true, "Neutral", false, "Voice clone",
+        null, "", false, null, 0.18, 8, null, {}, true, true, false, false,
+        0.1, 5, 0, 0.1, 0.1, 15, 30, true, 0, 0.35, 0.33, true
+      ];
+      return await gradio(await a.predict("/clone_voice", args));
+    }
+
+    async function gen() {
+      let text = $("text").value.trim();
+      let my = !$("myvoice").classList.contains("hidden");
+      let lang = $("lang").value;
+      if (!text) throw Error("Enter some text.");
+
+      let ex = +$("ex").value;
+      let temp = +$("temp").value;
+      let cfg = +$("cfg").value;
+
+      let voiceSampleFile = null;
+      if (my) {
+        voiceSampleFile = await file();
+      } else if (lang !== "en") {
+        try { voiceSampleFile = await file(); } catch {}
+      }
+
+      const chunkSize = isAndroid ? 420 : 300;
+      const chunks = splitIntoChunks(text, chunkSize);
+      const blobs = [];
+
+      for (let i = 0; i < chunks.length; i++) {
+        msg(`Generating part ${i + 1} of ${chunks.length} (${chunks[i].length} chars)...`);
+        const b = await genSingleChunk(chunks[i], lang, my, ex, temp, cfg, voiceSampleFile);
+        blobs.push(b);
+      }
+
+      if (blobs.length > 1) {
+        msg(`Merging ${blobs.length} audio segments into a single WAV...`);
+        return await concatAudioBlobs(blobs, 0.22);
+      }
+      return blobs[0];
+    }
+
+    $("generate").onclick = async () => {
+      let b = $("generate");
+      b.disabled = true;
+      try {
+        let blob = await gen();
+        if (outUrl) URL.revokeObjectURL(outUrl);
+        outUrl = URL.createObjectURL(blob);
+        $("output").classList.remove("hidden");
+        $("output").innerHTML =
+          '<label>Output Audio</label>' +
+          '<audio class="audio" controls autoplay playsinline></audio>' +
+          '<div class="row">' +
+          '<a id="dl" class="btn" download="voicebox-output.wav" style="text-align:center;text-decoration:none">⬇ Download WAV</a>' +
+          '<button id="studioOpen" class="btn s">🎚 Open Studio</button>' +
+          '</div>';
+        $("output").querySelector("audio").src = outUrl;
+        $("dl").href = outUrl;
+        $("studioOpen").onclick = () => loadStudio(blob);
+
+        let h = JSON.parse(localStorage.vb || "[]");
+        h.unshift({ t: $("text").value.slice(0, 90), time: new Date().toLocaleString() });
+        localStorage.vb = JSON.stringify(h.slice(0, 20));
+        renderHistory();
+        msg("✓ Done. Audio is ready.");
+      } catch (e) {
+        msg("Generation failed: " + e.message);
+      } finally {
+        b.disabled = false;
+      }
+    };
+
+    function pickMimeType() {
+      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+      const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      return candidates.find(t => MediaRecorder.isTypeSupported(t)) || "";
+    }
+
+    $("record").onclick = async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          msg("Microphone API requires HTTPS or localhost.");
+          return;
+        }
+        let s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        ch = [];
+        const mime = pickMimeType();
+        rec = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s);
+        rec.ondataavailable = e => { if (e.data && e.data.size > 0) ch.push(e.data); };
+        rec.onstop = () => {
+          s.getTracks().forEach(t => t.stop());
+          const finalMime = rec.mimeType || mime || "audio/webm";
+          const ext = finalMime.includes("mp4") ? "m4a" : "webm";
+          let b = new Blob(ch, { type: finalMime });
+          if (!b.size) { msg("No audio captured. Try again."); return; }
+          let f = new File([b], `my-voice.${ext}`, { type: finalMime });
+          let dt = new DataTransfer();
+          dt.items.add(f);
+          $("voicefile").files = dt.files;
+          $("recAudio").src = URL.createObjectURL(b);
+          $("recAudio").classList.remove("hidden");
+          msg("✓ Recording saved to sample input.");
+        };
+        rec.start(250);
+        $("record").classList.add("hidden");
+        $("stop").classList.remove("hidden");
+        msg("Recording... speak for 10–30 seconds.");
+      } catch (e) {
+        msg("Microphone permission unavailable: " + e.message);
+      }
+    };
+
+    $("stop").onclick = () => {
+      if (rec && rec.state !== "inactive") rec.stop();
+      $("record").classList.remove("hidden");
+      $("stop").classList.add("hidden");
+    };
+
+    async function saveVoice() {
+      let f = $("vfile").files[0];
+      let n = $("vname").value.trim();
+      if (!f || !n) {
+        showVoiceBox("Enter a profile name and choose an audio sample first.", true);
+        return;
+      }
+      try {
+        let db = await idb();
+        let id = crypto.randomUUID();
+        let tx = db.transaction("v", "readwrite");
+        tx.objectStore("v").put({ id, name: n, blob: f });
+        tx.oncomplete = () => {
+          showVoiceBox(`✓ Voice profile "${n}" saved locally.`);
+          $("vname").value = "";
+          loadVoices();
+        };
+      } catch (e) {
+        showVoiceBox("Failed to save profile: " + e.message, true);
+      }
+    }
+
+    async function loadVoices() {
+      try {
+        let db = await idb();
+        let all = await new Promise((s, e) => {
+          let r = db.transaction("v").objectStore("v").getAll();
+          r.onsuccess = () => s(r.result);
+          r.onerror = () => e(r.error);
+        });
+        $("saved").innerHTML = '<option value="">Uploaded / recorded sample</option>';
+        $("vlist").innerHTML = all.map(v =>
+          '<div class="history"><b>🎙 ' + v.name.replace(/[&<>]/g, "") + '</b>' +
+          '<button class="btn d" style="float:right;width:auto" data-del="' + v.id + '">Delete</button></div>'
+        ).join("");
+        all.forEach(v => {
+          let o = document.createElement("option");
+          o.value = v.id;
+          o.textContent = v.name;
+          $("saved").appendChild(o);
+        });
+        document.querySelectorAll("[data-del]").forEach(b => {
+          b.onclick = async () => {
+            let tx = db.transaction("v", "readwrite");
+            tx.objectStore("v").delete(b.dataset.del);
+            tx.oncomplete = loadVoices;
+          };
+        });
+      } catch (e) {
+        showVoiceBox("Could not load voice profiles: " + e.message, true);
+      }
+    }
+
+    $("save").onclick = saveVoice;
+    loadVoices();
+
+    $("startstt").onclick = () => {
+      let R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!R) {
+        $("stts").style.display = "block";
+        $("stts").textContent = "SpeechRecognition is unavailable. Try Chrome on Android or Edge.";
+        return;
+      }
+      try {
+        if (stt) { try { stt.stop(); } catch {} }
+        stt = new R();
+        stt.continuous = true;
+        stt.interimResults = true;
+        stt.lang = $("lang").value === "ar" ? "ar-SA" : ($("lang").value === "es" ? "es-ES" : "en-US");
+        stt.onresult = e => {
+          let s = "";
+          for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript + " ";
+          $("transcript").value = s.trim();
+        };
+        stt.onerror = e => {
+          $("stts").style.display = "block";
+          $("stts").textContent = "Speech recognition error: " + (e.error || "unknown");
+        };
+        stt.onend = () => {
+          if ($("stts").textContent === "Listening...") $("stts").textContent = "Listening stopped.";
+        };
+        stt.start();
+        $("stts").style.display = "block";
+        $("stts").textContent = "Listening...";
+      } catch (err) {
+        $("stts").style.display = "block";
+        $("stts").textContent = "Could not start listening: " + err.message;
+      }
+    };
+
+    $("stopstt").onclick = () => {
+      try { stt && stt.stop(); } catch {}
+      $("stts").style.display = "block";
+      $("stts").textContent = "Stopped.";
+    };
+
+    $("usetext").onclick = () => {
+      $("text").value = $("transcript").value;
+      updateMetrics();
+      document.querySelector("[data-p=create]").click();
+    };
+
+    async function loadStudio(b) {
+      studioBlob = b;
+      $("studioaudio").src = URL.createObjectURL(b);
+      $("studioaudio").classList.remove("hidden");
+      document.querySelector("[data-p=studio]").click();
+    }
+
+    $("afile").onchange = e => e.target.files[0] && loadStudio(e.target.files[0]);
+    $("clear").onclick = () => {
+      $("studioaudio").classList.add("hidden");
+      studioBlob = null;
+    };
+
+    $("trim").onclick = async () => {
+      if (!studioBlob) return;
+      try {
+        let ac = getAudioContext();
+        if (ac.state === "suspended") await ac.resume();
+        let buf = await ac.decodeAudioData(await studioBlob.arrayBuffer());
+        let s = Math.max(0, +$("ts").value || 0);
+        let en = Math.min(buf.duration, (+$("te").value > 0 ? +$("te").value : buf.duration));
+        if (en <= s) throw Error("End time must be greater than start time.");
+        let n = Math.floor((en - s) * buf.sampleRate);
+        let o = new Float32Array(n);
+        let chCount = buf.numberOfChannels;
+        for (let i = 0; i < n; i++) {
+          let z = 0;
+          const sampleIndex = Math.min(buf.length - 1, Math.floor((s + i / buf.sampleRate) * buf.sampleRate));
+          for (let c = 0; c < chCount; c++) z += buf.getChannelData(c)[sampleIndex];
+          o[i] = z / chCount;
+        }
+        if (ac.state !== "closed") ac.close().catch(() => {});
+        let b = wav(o, buf.sampleRate);
+        let u = URL.createObjectURL(b);
+        let a = document.createElement("a");
+        a.href = u;
+        a.download = "voicebox-trimmed.wav";
+        a.textContent = "⬇ Download Trimmed WAV";
+        a.className = "btn";
+        a.style.display = "block";
+        a.style.marginTop = "10px";
+        $("studs").style.display = "block";
+        $("studs").textContent = "✓ Trimmed audio ready.";
+        $("studs").appendChild(a);
+      } catch (e) {
+        $("studs").style.display = "block";
+        $("studs").textContent = e.message;
+      }
+    };
+
+    function renderHistory() {
+      let h = JSON.parse(localStorage.vb || "[]");
+      $("hist").innerHTML = h.length
+        ? h.map(x => '<div class="history"><b>' + x.t.replace(/[&<>]/g, "") + '</b><div class="small">' + x.time + "</div></div>").join("")
+        : '<div class="small">No generations yet.</div>';
+    }
+
+    $("clearhist").onclick = () => {
+      localStorage.removeItem("vb");
+      renderHistory();
+    };
+    renderHistory();
+  </script>
+</body>
+</html>
